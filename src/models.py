@@ -40,8 +40,8 @@ class Planet(db.Model):
         }
 
 
-class Character(db.Model):
-    __tablename__ = "characters"
+class People(db.Model):
+    __tablename__ = "people"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
@@ -49,7 +49,7 @@ class Character(db.Model):
     hair_color: Mapped[str] = mapped_column(String(20))
     eye_color: Mapped[str] = mapped_column(String(20))
 
-    favorites: Mapped[list["Favorite"]] = relationship(back_populates="character")
+    favorites: Mapped[list["Favorite"]] = relationship(back_populates="people")
 
     def serialize(self):
         return {
@@ -67,18 +67,18 @@ class Favorite(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    character_id: Mapped[int | None] = mapped_column(ForeignKey("characters.id"), nullable=True)
+    character_id: Mapped[int | None] = mapped_column(ForeignKey("people.id"), nullable=True)
     planet_id: Mapped[int | None] = mapped_column(ForeignKey("planets.id"), nullable=True)
 
     user: Mapped["User"] = relationship(back_populates="favorites")
-    character: Mapped["Character"] = relationship(back_populates="favorites")
+    people: Mapped["People"] = relationship(back_populates="favorites")
     planet: Mapped["Planet"] = relationship(back_populates="favorites")
 
     def serialize(self):
         return {
             "id": self.id,
             "user_id": self.user_id,
-            "character_id": self.character_id,
+            "character_id": self.people_id,
             "planet_id": self.planet_id,
         }
 
