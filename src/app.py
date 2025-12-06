@@ -8,7 +8,7 @@ from flask_swagger import swagger
 from flask_cors import CORS
 from utils import APIException, generate_sitemap
 from admin import setup_admin
-from models import db, User
+from models import db, User, Character , Planet, Favorite
 #from models import Person
 
 app = Flask(__name__)
@@ -39,11 +39,39 @@ def sitemap():
 @app.route('/user', methods=['GET'])
 def handle_hello():
 
-    response_body = {
-        "msg": "Hello, this is your GET /user response "
-    }
+    response_body = {}
+    
 
     return jsonify(response_body), 200
+
+#people y planets#
+
+@app.route("/people", methods=["GET"])
+def list_people():
+    people = Character.query.all()
+    return jsonify([p.serialize() for p in people]), 200
+
+@app.route("/people/<int:people_id>", methods=["GET"])
+def get_person(people_id: int):
+    person = Character.query.get_or_404(people_id)
+    return jsonify(person.serialize()), 200
+
+@app.route("/planets", methods=["GET"])
+def list_planets():
+    planets = Planet.query.all()
+    return jsonify([p.serialize() for p in planets]), 200
+
+@app.route("/planets/<int:planet_id>", methods=["GET"])
+def get_planet(planet_id: int):
+    planet = Planet.query.get_or_404(planet_id)
+    return jsonify(planet.serialize()), 200
+
+
+
+
+
+
+
 
 # this only runs if `$ python src/app.py` is executed
 if __name__ == '__main__':
